@@ -7,43 +7,20 @@
 
 ---
 
-## 🔴 favicon 只有 SVG 一种，`/favicon.ico` 是坏的
+## 🔴 这个站点有一类查不出来的坑：缺文件不报 404
 
-`curl -I https://qimuapp.pages.dev/favicon.ico` 返回 **200 + `text/html`** ——
-站点没有这个文件，而 **Cloudflare Pages 对不存在的路径回落到 `index.html` 并返回 200**
-（不是 404）。于是任何默认去要 `/favicon.ico` 的地方（Safari 标签与书签、社交卡片抓取、
-搜索引擎、部分 RSS/聚合器）拿回来的是一坨 HTML，只能显示空白图标。
+Cloudflare Pages 对**不存在的路径回落到 `index.html` 并返回 200**。已经栽过两次：
 
-现状：`Layout.astro` 与两个法律页都只声明了 `<link rel="icon" href="/assets/icon.svg">`。
+- `/privacy` 点进去"有页面"，其实是首页 —— 那两页根本没进过仓库（2026-07-29 才补上）；
+- `/favicon.ico` 返回 `200 text/html` —— 浏览器要图标、拿回一坨 HTML，标签页空白。
 
-要补：
-- `public/favicon.ico`（16/32/48 三档，ICO 容器里塞 PNG）
-- `public/apple-touch-icon.png`（180×180，iOS 加到主屏 / Safari 书签用）
-- 三处 `<head>` 一起声明（`Layout.astro`、`public/privacy.html`、`public/terms.html`）
+**验收规矩：查线上资源一律看 `content-type` 和内容，不能只看状态码。**
 
-🔴 **图源必须是应用自己的图标渲染器**（qimu 仓库 `--dump-icon-pngs`），不许手画、不许描图——
-和 Windows `.ico`／MSIX 磁贴／macOS `.icns` 同一个来源。手画的那一刻，这里就和应用漂了。
+```bash
+curl -sI https://qimuapp.pages.dev/<path> | grep -i content-type
+```
 
-## 🟡 站点 logo 与应用 logo 是两套配色，待统一
-
-| 用处 | 环 / 点 |
-|---|---|
-| 站点 `public/assets/icon.svg`、页头、法律页品牌处 | `#2F7D6E` / `#CE9C5F` |
-| 应用内 logo、任务栏/托盘/`.icns` | `#3E8E7E` / `#C98E4C` |
-
-几何完全一致（300° 开口环 + 眼形弧 + 缺口琥珀点），只有颜色不同。
-**要么统一到应用那版（"真正的 icon"），要么明确记下"站点故意用更深的绿"** —— 现在是没人拍板的状态。
-favicon 那条一旦按应用渲染器出图，站点上就会同时出现两种绿，所以这条得先定。
-
-## 🟡 联系邮箱三处不一致
-
-| 位置 | 地址 |
-|---|---|
-| `src/site.ts` `feedbackEmail` | `qimuapp@outlook.com` |
-| 应用 `Program.FeedbackEmail` | `qimuapp@outlook.com` |
-| **法律页 privacy/terms 正文** | `qimuapp@gmail.com` |
-
-隐私政策上的地址是用户和审核真会写信的那个。**两个地址都在收信吗？** 不在就得统一。
+凡是新增"应用或商店后台会去点"的地址（法律页、下载页、支持页），部署后都按这条验一遍。
 
 ## 📌 Mac 版上架当天要一起改的（现在别改，改了就是撒谎）
 
@@ -51,27 +28,38 @@ macOS 版正在准备提交 App Store。**上架生效后**才改这些，早改
 
 - 首页 Hero 那行「Mac 版开发中」→ 换成 App Store 下载徽章 + 链接
 - `src/layouts/Layout.astro` 的 JSON-LD：`operatingSystem` 现在是 `"Windows 10, Windows 11"`，加 macOS
-- `<title>` / `description` 里的「（Windows）」措辞
+- 同文件默认 `title` / `description` 里的「（Windows）」措辞
 - `README.md` 的「安装（Windows 10 / 11）」一节、以及「Mac / Android 版开发中」
 - `src/pages/llms.txt.ts` 同步
 
 ## 📌 法律页的源文件现在有两份
 
 `public/privacy.html` / `public/terms.html` 与 qimu 仓库的 `site/privacy.html` / `site/terms.html`
-**内容一模一样**，改一处必须两处一起改（qimu 那边的 `site/README.md` 记着这两页的"每句话对着哪段代码"的依据表，
-那份依据表是真正值钱的东西）。
+**内容一模一样**，改一处必须两处一起改。qimu 那边的 `site/README.md` 还有一张
+「政策上的每句话对着哪段代码」的依据表 —— 那张表是真正值钱的东西，改政策前先看它还成不成立。
 
 **建议**（未拍板）：把源文件彻底迁到本仓库，qimu 那边只留依据表并注明源文件已搬走 ——
 一份内容两个仓库同时维护，早晚漂。
 
+## 📌 首页素材还全是 Windows 截图
+
+`public/assets/*.png`（general / schedule / rest / smart / stats，浅色深色各一版）都是 Windows 界面。
+Mac 上架后首页仍然只展示 Windows 的样子，会显得"Mac 版是凑数的"。
+🔴 要补就**用真机截图**，别拿 Windows 图改改凑 —— 标题栏、菜单栏、控件全不一样，一眼假。
+（Mac 商店截图那套在 qimu 仓库里做，出来之后可以顺手挑几张放首页。）
+
 ---
 
-## 已完成（保留一小段时间，确认线上无误后删）
+## 已完成（确认线上无误后可删）
 
-- ✅ **2026-07-29 `/privacy` 与 `/terms` 真正上线**（#6）。此前**站点根本没有这两页**，
-  而 Pages 把不存在的路径**回落到首页并返回 200**——四个地址（含 `.html` 后缀）点进去全是首页，
-  不是 404，所以链接检查器和监控都发现不了。而应用付费页底部链的就是它们，
-  Play Console / Microsoft Store 填的隐私政策地址也是它们，
-  **App Store 对订阅类应用硬性要求这两个链接可用**。顺带在页脚加了「法律」一栏。
-- ✅ **2026-07-29 法律页用上真 logo + favicon 声明 + 品牌可点回官网**（#7）。
-  原先品牌处是个 CSS 画的圆角方块占位（`<span class="dot">`）。
+- ✅ **2026-07-29 `/privacy` 与 `/terms` 真正上线**（#6）+ 页脚加「法律」一栏。
+  此前站点根本没有这两页，而应用付费页底部链的就是它们，Play / Microsoft Store 填的
+  隐私政策地址也是它们，**App Store 对订阅类应用硬性要求这两个链接可用**。
+- ✅ **2026-07-29 法律页用上真 logo、品牌可点回官网**（#7）。原先是个 CSS 画的圆角方块占位。
+- ✅ **2026-07-29 favicon 三件套 + 图标配色统一 + 邮箱统一**（#9）：
+  `/favicon.ico`（16/32/48）、`/apple-touch-icon.png`（180）、`/assets/icon.svg` 三条一起声明；
+  三份图都由**应用的图标渲染器**出（qimu `--dump-icon-pngs`），与 Windows `.ico` / MSIX 磁贴 /
+  macOS `.icns` 同源；配色统一到应用那版（`#3E8E7E` / `#C98E4C`）；
+  联系邮箱统一为 `qimuapp@gmail.com`。
+  ⚠️ **商店后台手填的支持邮箱不在本仓库**，要人工去 Partner Center / Play Console /
+  App Store Connect 同步 —— 那三处还是旧的 `qimuapp@outlook.com`。

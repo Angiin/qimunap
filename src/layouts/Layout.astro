@@ -61,7 +61,18 @@ const jsonLd = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content="index,follow,max-image-preview:large" />
+    {/*
+      🔴 三条一起给，缺一条就有地方显示空白图标：
+        · .ico —— 浏览器/抓取器【默认去要 /favicon.ico】，而 Cloudflare Pages 对不存在的路径
+          回落到 index.html 并返回 200（不是 404），所以"没有这个文件"看起来像"有"，查不出来；
+        · .svg —— 现代浏览器优先用它，矢量、任意分辨率都锐；
+        · apple-touch-icon —— iOS 加到主屏 / Safari 书签用，缺了会拿网页截图当图标。
+      🔴 三份图都由【应用自己的图标渲染器】出（qimu 仓库 `--dump-icon-pngs`），
+         和 Windows .ico / MSIX 磁贴 / macOS .icns 同源 —— 手画一次，站点就和应用漂了。
+    */}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

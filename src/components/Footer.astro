@@ -41,6 +41,19 @@ import { storeUrl, feedbackEmail, githubUrl } from "../site";
           class="text-[15px] text-body-3 transition-colors hover:text-brand">GitHub</a
         >
       </div>
+      <div class="flex flex-col gap-3">
+        <div class="text-[13px] font-bold uppercase tracking-[.08em] text-eyebrow">法律</div>
+        <!--
+          🔴 这两页是 public/ 下的独立 HTML（自包含，不走 Astro 布局），源文件在
+             qimu 仓库的 site/ 目录 —— 改的时候改那边、再拷过来，别只改一处。
+          🔴 它们不是"锦上添花"：应用付费页底部链的就是这两个地址，而 App Store
+             对订阅类应用【硬性要求】这两个链接可用；Play / Microsoft Store 填的
+             隐私政策地址也是这里。缺页时 Cloudflare Pages 会静默回落到首页并返回
+             200（不是 404）—— 谁都发现不了，直到审核被拒。
+        -->
+        <a href="/privacy" class="text-[15px] text-body-3 transition-colors hover:text-brand">隐私政策</a>
+        <a href="/terms" class="text-[15px] text-body-3 transition-colors hover:text-brand">使用条款</a>
+      </div>
     </div>
   </div>
   <div
